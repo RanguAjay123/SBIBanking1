@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Bank Statement - SBI</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f5f9ff;
+      margin: 0; padding: 0;
+    }
+    header {
+      background: #003366;
+      color: white;
+      padding: 20px 40px;
+      text-align: center;
+      font-weight: 700;
+      font-size: 24px;
+    }
+    .container {
+      max-width: 900px;
+      margin: 30px auto;
+      padding: 20px;
+      background: white;
+      border-radius: 8px;
+      box-shadow: 0 0 15px rgba(0,0,0,0.1);
+    }
+    form {
+      margin-bottom: 30px;
+      display: flex;
+      gap: 20px;
+      align-items: center;
+    }
+    label {
+      font-weight: 700;
+      color: #003366;
+    }
+    select, input[type="date"] {
+      padding: 8px 10px;
+      font-size: 16px;
+      border-radius: 4px;
+      border: 1px solid #ccc;
+    }
+    button {
+      background: #febf10;
+      border: none;
+      padding: 10px 20px;
+      font-weight: 700;
+      color: #003366;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: background 0.3s ease;
+    }
+    button:hover {
+      background: #e0a600;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    table th, table td {
+      padding: 12px;
+      border: 1px solid #ccc;
+      text-align: left;
+    }
+    table th {
+      background: #004080;
+      color: white;
+    }
+  </style>
+</head>
+<body>
+  <header>Bank Statement</header>
+
+  <div class="container">
+    <form id="statementForm">
+      <label for="account">Account:</label>
+      <select id="account" required>
+        <option value="">Select Account</option>
+        <option value="saving">Saving Account - ₹1,25,000</option>
+        <option value="current">Current Account - ₹2,50,000</option>
+        <option value="fixed">Fixed Deposit - ₹5,00,000</option>
+      </select>
+
+      <label for="fromDate">From:</label>
+      <input type="date" id="fromDate" required />
+
+      <label for="toDate">To:</label>
+      <input type="date" id="toDate" required />
+
+      <button type="submit">Show Statement</button>
+    </form>
+
+    <table id="statementTable" style="display:none;">
+      <thead>
+        <tr>
+          <th>Date</th>
+          <th>Description</th>
+          <th>Debit (₹)</th>
+          <th>Credit (₹)</th>
+          <th>Balance (₹)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <!-- Statement rows will be added here dynamically -->
+      </tbody>
+    </table>
+  </div>
+
+  <script>
+    const statementData = {
+      saving: [
+        {date:'2025-08-01', desc:'ATM Withdrawal', debit:2000, credit:0, balance:123000},
+        {date:'2025-08-10', desc:'Salary Credit', debit:0, credit:50000, balance:173000},
+        {date:'2025-08-15', desc:'Electricity Bill', debit:3500, credit:0, balance:169500},
+      ],
+      current: [
+        {date:'2025-08-05', desc:'Office Rent', debit:25000, credit:0, balance:225000},
+        {date:'2025-08-12', desc:'Invoice Payment', debit:0, credit:75000, balance:300000},
+      ],
+      fixed: [
+        {date:'2025-08-01', desc:'Interest Credited', debit:0, credit:10000, balance:510000},
+      ]
+    };
+
+    document.getElementById('statementForm').addEventListener('submit', function(e){
+      e.preventDefault();
+
+      const account = document.getElementById('account').value;
+      const fromDate = document.getElementById('fromDate').value;
+      const toDate = document.getElementById('toDate').value;
+
+      if(!account || !fromDate || !toDate){
+        alert('Please fill all fields');
+        return;
+      }
+
+      const rows = statementData[account].filter(txn => txn.date >= fromDate && txn.date <= toDate);
+
+      const tbody = document.querySelector('#statementTable tbody');
+      tbody.innerHTML = '';
+
+      if(rows.length === 0){
+        tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;">No transactions found for selected period.</td></tr>';
+      } else {
+        rows.forEach(txn => {
+          tbody.innerHTML += `
+            <tr>
+              <td>${txn.date}</td>
+              <td>${txn.desc}</td>
+              <td>${txn.debit ? txn.debit.toLocaleString() : ''}</td>
+              <td>${txn.credit ? txn.credit.toLocaleString() : ''}</td>
+              <td>${txn.balance.toLocaleString()}</td>
+            </tr>`;
+        });
+      }
+
+      document.getElementById('statementTable').style.display = 'table';
+    });
+  </script>
+</body>
+</html>
